@@ -30,8 +30,8 @@ const checkActiveSidebarManager = (): boolean => {
 type Theme = 'light' | 'dark' | 'system';
 const THEME_CYCLE: Theme[] = ['light', 'dark', 'system']; // Define the cycle order
 
-// Define a constant for minimized width (should match BaseSidebarManager and CSS logic)
-const SIDEBAR_MINIMIZED_WIDTH = 56;
+// Define a constant for minimized floating pill width (should match BaseSidebarManager and CSS logic)
+const SIDEBAR_MINIMIZED_WIDTH = 44;
 const SIDEBAR_DEFAULT_WIDTH = 320;
 
 interface SidebarProps {
@@ -403,7 +403,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               );
               sidebarManager.setPushContentMode(
                 isPushMode,
-                isMinimized ? SIDEBAR_MINIMIZED_WIDTH : sidebarWidth,
+                isMinimized ? 0 : sidebarWidth,
                 isMinimized,
               );
             } else {
@@ -655,10 +655,12 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
     <div
       ref={sidebarRef}
       className={cn(
-        'fixed top-0 right-0 h-screen bg-white dark:bg-slate-900 shadow-lg z-50 flex flex-col border-l border-slate-200 dark:border-slate-700 sidebar',
+        'fixed right-0 pointer-events-auto bg-white dark:bg-slate-900 z-50 flex flex-col border-slate-200 dark:border-slate-700 sidebar',
+        isMinimized
+          ? 'top-1/2 -translate-y-1/2 h-auto rounded-l-xl border border-r-0 shadow-md collapsed'
+          : 'top-0 h-screen border-l shadow-lg',
         isPushMode ? 'push-mode' : '',
         isResizingRef.current ? 'resizing' : '',
-        isMinimized ? 'collapsed' : '',
         isTransitioning ? 'sidebar-transitioning' : '',
       )}
       style={{ width: isMinimized ? `${SIDEBAR_MINIMIZED_WIDTH}px` : `${sidebarWidth}px` }}>
@@ -673,7 +675,11 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
       )}
 
       {/* Header - Adjust content based on isMinimized */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between flex-shrink-0 sidebar-header">
+      <div
+        className={cn(
+          'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 flex items-center justify-between flex-shrink-0 sidebar-header',
+          isMinimized ? 'border-b-0 rounded-l-xl' : 'border-b',
+        )}>
         {!isMinimized ? (
           <>
             <div className="flex min-w-0 flex-1 items-center">
@@ -708,17 +714,14 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
             </div>
           </>
         ) : (
-          // Minimized rail: expand chevron, logo, and glanceable status dot
-          <div className="flex flex-col items-center gap-2 w-full">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleToggleMinimize}
-              aria-label={t('sidebar.expand')}
-              title={t('sidebar.expand')}
-              className="h-7 w-7 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800">
-              <Icon name="chevron-left" className="h-4 w-4" />
-            </Button>
+          // Minimized floating edge pill: clickable whole pill with expand chevron, logo, and status dot
+          <button
+            type="button"
+            onClick={handleToggleMinimize}
+            aria-label={`${t('sidebar.expand')} (${getServerStatusLabel()})`}
+            title={`${t('sidebar.expand')} · ${getServerStatusLabel()}`}
+            className="flex flex-col items-center gap-2 w-full py-1.5 rounded-l-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700/60 cursor-pointer transition-colors">
+            <Icon name="chevron-left" className="h-4 w-4" />
             <img src={chrome.runtime.getURL('icon.svg')} alt="MCP Logo" className="w-5 h-5 rounded" />
             <span
               className={cn(
@@ -731,12 +734,16 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               )}
               aria-label={t('sidebar.serverStatusAria', { status: getServerStatusLabel() })}
             />
-          </div>
+          </button>
         )}
       </div>
 
-      {/* Main Content Area - Using sliding panel approach */}
-      <div className="sidebar-inner-content flex-1 relative overflow-hidden bg-white dark:bg-slate-900">
+      {/* Main Content Area - Hidden when minimized so floating pill leaves no blank strip */}
+      <div
+        className={cn(
+          'sidebar-inner-content flex-1 relative overflow-hidden bg-white dark:bg-slate-900',
+          isMinimized ? 'hidden' : '',
+        )}>
         {/* Virtual slide - content always at full width */}
         <div
           ref={contentRef}

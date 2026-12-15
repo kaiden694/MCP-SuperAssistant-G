@@ -12,11 +12,16 @@
 
 /* Prevent any flash during initial loading */
 .sidebar.initial-render.collapsed {
-  width: 56px !important;
+  width: 44px !important;
+  height: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  border-radius: 12px 0 0 12px !important;
   transition: none !important;
 }
 
 .sidebar.initial-render.collapsed .sidebar-inner-content {
+  display: none !important;
   opacity: 0 !important;
   transform: translateX(100%) !important;
   transition: none !important;
@@ -51,6 +56,7 @@
   right: 0;
   height: 100vh;
   z-index: 9999;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   /* Smooth, natural width transitions */
@@ -72,11 +78,18 @@
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Collapsed state */
+/* Collapsed state: floating edge pill centered vertically on the right */
 .sidebar.collapsed {
-  width: 56px;
+  width: 44px;
+  height: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 12px 0 0 12px;
   overflow: hidden;
-  transition: width 0.25s cubic-bezier(0.4, 0.0, 0.2, 1);
+  box-shadow: -2px 4px 16px rgba(0, 0, 0, 0.12),
+              0 1px 4px rgba(0, 0, 0, 0.06);
+  transition: width 0.25s cubic-bezier(0.4, 0.0, 0.2, 1),
+              box-shadow 0.25s ease;
 }
 
 /* Push mode */
@@ -105,6 +118,7 @@
 
 /* Smooth content hiding animation */
 .sidebar.collapsed .sidebar-inner-content {
+  display: none;
   opacity: 0;
   transform: translateX(20px);
   transition-delay: 0s;
@@ -120,17 +134,22 @@
 /* Prevent flash on initial load when sidebar should start minimized */
 [data-initial-minimized="true"] {
   /* Apply to the shadow host itself */
-  width: 56px !important;
-  max-width: 56px !important;
+  width: 44px !important;
+  max-width: 44px !important;
 }
 
 [data-initial-minimized="true"] .sidebar {
-  width: 56px !important;
-  max-width: 56px !important;
+  width: 44px !important;
+  max-width: 44px !important;
+  height: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  border-radius: 12px 0 0 12px !important;
   transition: none !important; /* Disable transitions during initial load */
 }
 
 [data-initial-minimized="true"] .sidebar .sidebar-inner-content {
+  display: none !important;
   opacity: 0 !important;
   transform: translateX(100%) !important;
   transition: none !important; /* Disable transitions during initial load */
@@ -147,10 +166,11 @@
   height: 56px;
 }
 
-/* Minimized rail: let the header grow to fit the stacked chevron / logo / dot */
+/* Minimized floating edge pill header */
 .sidebar.collapsed .sidebar-header {
   height: auto;
-  padding: 8px 0;
+  padding: 4px 0;
+  border-bottom: none;
 }
 
 /* Make sure the header title is properly spaced */

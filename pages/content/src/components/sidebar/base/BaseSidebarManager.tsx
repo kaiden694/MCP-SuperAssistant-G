@@ -111,8 +111,8 @@ export abstract class BaseSidebarManager {
     this._isPushContentMode = enabled;
 
     if (enabled) {
-      // Set sidebar width CSS variable
-      const width = isCollapsed ? 56 : sidebarWidth || 320;
+      // Set sidebar width CSS variable (0 when collapsed as floating edge pill)
+      const width = isCollapsed ? 0 : sidebarWidth || 320;
       document.documentElement.style.setProperty('--sidebar-width-mcp', `${width}px`);
 
       // Apply specific inline styles directly to the HTML element with !important
@@ -447,10 +447,10 @@ export abstract class BaseSidebarManager {
         // Attach shadow root
         this.shadowRoot = this.shadowHost.attachShadow({ mode: 'open' });
 
-        // Create container for React
+        // Create container for React (pointer-events: none so collapsed floating pill does not block page clicks)
         this.container = document.createElement('div');
         this.container.id = 'sidebar-container';
-        this.container.style.pointerEvents = 'auto';
+        this.container.style.pointerEvents = 'none';
         this.container.style.height = '100%';
         this.container.style.width = '100%';
         this.shadowRoot.appendChild(this.container);

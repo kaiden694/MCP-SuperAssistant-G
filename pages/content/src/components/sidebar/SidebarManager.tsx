@@ -323,8 +323,8 @@ export class SidebarManager extends BaseSidebarManager {
         // Set initial state attributes FIRST - this is what React will read
         if (wasMinimized) {
           this.shadowHost.setAttribute('data-initial-minimized', 'true');
-          // Force immediate width for minimized state
-          this.shadowHost.style.width = '56px';
+          // Force immediate width for minimized floating pill state
+          this.shadowHost.style.width = '44px';
         } else {
           // Ensure the attribute is explicitly set to false for expanded state
           this.shadowHost.setAttribute('data-initial-minimized', 'false');
@@ -341,9 +341,9 @@ export class SidebarManager extends BaseSidebarManager {
       // The visibility state should only be updated when user explicitly toggles
       // this.syncZustandVisibilityState(true);
 
-      // Set push content mode with appropriate width immediately
+      // Set push content mode with appropriate width immediately (0 when collapsed as floating pill)
       if (isPushMode) {
-        const initialWidth = wasMinimized ? 56 : sidebarWidth;
+        const initialWidth = wasMinimized ? 0 : sidebarWidth;
         this.setPushContentMode(true, initialWidth, wasMinimized);
 
         // Verify push mode was applied correctly and retry if needed
